@@ -32,7 +32,7 @@ export function redactUrlSecrets(rawUrl: string): string {
     return parsed.toString()
   } catch {
     return rawUrl.replace(
-      /([?&](?:apiKey|api_key|apikey|token|access_token|secret)=)[^&]+/gi,
+      /([?&](?:apiKey|api_key|apikey|token|access_token|secret)=)[^&\s]+/gi,
       '$1REDACTED',
     )
   }
