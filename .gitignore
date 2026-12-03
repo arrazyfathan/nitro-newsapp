@@ -9,4 +9,5 @@ android/local.properties
 android/**/build/
 android/**/.cxx/
 .env.local
+.env
 src/core/config/env.generated.ts
