@@ -1,0 +1,20 @@
+/**
+ * Application-wide constants migrated 1:1 from arrazyfathan/NewsApp Core Utils.
+ */
+export const APP_CONSTANTS = {
+  API_BASE_URL: 'https://newsapi.org/v2/',
+  DEFAULT_COUNTRY: 'us',
+  DEFAULT_PAGE_SIZE: 10,
+  SEARCH_DEBOUNCE_MS: 1000,
+  SEARCH_MIN_QUERY_LENGTH: 4,
+  HTTP_TIMEOUT_MS: 30_000,
+  HTTP_MAX_RETRIES: 2,
+  HTTP_RETRY_BASE_DELAY_MS: 300,
+  SPLASH_DELAY_MS: 500,
+  DOUBLE_BACK_EXIT_MS: 2000,
+  BOOKMARK_HIDE_DELAY_MS: 600,
+  STORAGE_ID: 'newsapp_v1',
+  IMAGE_CACHE_MAX_ENTRIES: 120,
+  LOG_RING_BUFFER_SIZE: 200,
+  TELEMETRY_HTTP_BUFFER_SIZE: 100,
+} as const
