@@ -12,17 +12,33 @@ import {
   type LogLevel,
   type ObservabilitySink,
 } from '../core/observability'
+import {
+  MemoryKeyValueStorage,
+  PreferencesStore,
+  type KeyValueStorage,
+} from '../core/storage'
+import { MmkvBookmarkRepository } from '../features/bookmarks/data/repository/MmkvBookmarkRepository'
+import type { BookmarkRepository } from '../features/bookmarks/domain/repository/BookmarkRepository'
+import {
+  createBookmarkUseCases,
+  type BookmarkUseCases,
+} from '../features/bookmarks/domain/usecase/BookmarkUseCases'
 
 export type AppContainer = {
   readonly logger: Logger
   readonly telemetry: Telemetry
+  readonly storage: KeyValueStorage
+  readonly preferencesStore: PreferencesStore
   readonly httpClient: HttpClient
+  readonly bookmarkRepository: BookmarkRepository
+  readonly bookmarkUseCases: BookmarkUseCases
   registerSink: (sink: ObservabilitySink) => () => void
 }
 
 export type CreateAppContainerOptions = {
   apiKeyProvider?: () => string
   fetchFn?: HttpFetchFn
+  storage?: KeyValueStorage
   minLogLevel?: LogLevel
   consoleOutput?: boolean
   sinks?: readonly ObservabilitySink[]
@@ -38,6 +54,8 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
     consoleOutput: options.consoleOutput,
   })
   const telemetry = new Telemetry()
+  const storage = options.storage ?? new MemoryKeyValueStorage()
+  const preferencesStore = new PreferencesStore(storage)
 
   const registerSink = (sink: ObservabilitySink): (() => void) => {
     const unsubTelemetry = telemetry.addSink(sink)
@@ -72,10 +90,17 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
     ],
   })
 
+  const bookmarkRepository = new MmkvBookmarkRepository(storage, logger.scope('Bookmarks'))
+  const bookmarkUseCases = createBookmarkUseCases(bookmarkRepository)
+
   return {
     logger,
     telemetry,
+    storage,
+    preferencesStore,
     httpClient,
+    bookmarkRepository,
+    bookmarkUseCases,
     registerSink,
   }
 }

@@ -1,11 +1,28 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import type { AppContainer } from './container'
+import { MmkvStorage } from '../core/storage/MmkvStorage'
+import {
+  createAppContainer,
+  type AppContainer,
+  type CreateAppContainerOptions,
+} from './container'
 
 export {
   createAppContainer,
   type AppContainer,
   type CreateAppContainerOptions,
 } from './container'
+
+/**
+ * Production native container wired with Margelo's synchronous nitro-mmkv storage.
+ */
+export function createNativeAppContainer(
+  options: Omit<CreateAppContainerOptions, 'storage'> = {},
+): AppContainer {
+  return createAppContainer({
+    ...options,
+    storage: new MmkvStorage(),
+  })
+}
 
 const AppServicesContext = createContext<AppContainer | null>(null)
 
