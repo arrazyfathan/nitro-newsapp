@@ -1,10 +1,21 @@
 {
-  "name": "newsapp",
-  "private": true,
-  "type": "module",
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "nitro-mmkv": "0.3.0",
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-core": "0.3.0",
+    "nitro-ui-glass": "0.3.0",
+    "nitro-ui-navigation": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0",
+    "app-webview": "workspace:*"
+  },
   "workspaces": [
     "Modules/*"
   ],
+  "name": "newsapp",
+  "private": true,
+  "type": "module",
   "scripts": {
     "postinstall": "nitro-ui prepare",
     "sync-env": "bun run scripts/sync-env.ts",
@@ -17,16 +28,6 @@
     "typecheck": "bun run sync-env && tsc --noEmit",
     "typecheck:test": "bun run sync-env && tsc -p tsconfig.test.json --noEmit",
     "test": "bun test"
-  },
-  "dependencies": {
-    "@tanstack/react-query": "^5.108.4",
-    "nitro-mmkv": "0.3.0",
-    "nitro-ui-cli": "0.3.0",
-    "nitro-ui-core": "0.3.0",
-    "nitro-ui-glass": "0.3.0",
-    "nitro-ui-navigation": "0.3.0",
-    "nitro-ui-renderer": "0.3.0",
-    "react": "19.3.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
