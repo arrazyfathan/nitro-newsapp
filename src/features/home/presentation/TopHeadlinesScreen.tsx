@@ -364,7 +364,7 @@ export function TopHeadlinesScreen() {
           contentPadding={{
             left: spacing.md,
             right: spacing.md,
-            bottom: insets.bottom + 84,
+            bottom: insets.bottom + 104,
           }}
           layout={{ flex: 1 }}
         />
@@ -377,7 +377,7 @@ export function TopHeadlinesScreen() {
             position: 'absolute',
             left: 0,
             right: 0,
-            bottom: insets.bottom + spacing.md,
+            bottom: insets.bottom + 96,
             alignItems: 'center',
           }}
         >

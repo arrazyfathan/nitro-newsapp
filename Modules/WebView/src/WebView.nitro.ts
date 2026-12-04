@@ -23,6 +23,9 @@ export declare class WebView extends View {
   /** Fired when navigation fails with an error message. */
   onLoadError?: (message: string) => void
 
+  /** Fired as page loading progresses, from 0.0 to 1.0. */
+  onProgress?: (progress: number) => void
+
   /** Fired as the page scrolls vertically (in logical points / dp). */
   onScroll?: (scrollY: number) => void
 

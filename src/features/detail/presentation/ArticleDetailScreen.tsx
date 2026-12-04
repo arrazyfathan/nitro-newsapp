@@ -65,6 +65,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
 
   const hasValidUrl = isValidHttpUrl(article.url)
   const [isLoading, setIsLoading] = useState(hasValidUrl)
+  const [loadProgress, setLoadProgress] = useState(hasValidUrl ? 0.1 : 0)
   const [loadError, setLoadError] = useState<string | null>(
     hasValidUrl ? null : 'This article does not have a valid web link.',
   )
@@ -96,6 +97,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
 
   const handleLoadStart = useCallback(() => {
     setIsLoading(true)
+    setLoadProgress((prev) => (prev > 0.12 ? prev : 0.12))
     setLoadError(null)
     if (loadSpanRef.current === null) {
       loadSpanRef.current = telemetry.startSpan('webview.load')
@@ -103,7 +105,18 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
     detailLogger.debug(`Loading article URL: ${article.url}`)
   }, [article.url, detailLogger, telemetry])
 
+  const handleProgress = useCallback((progress: number) => {
+    const clamped = Math.min(1, Math.max(0, progress))
+    setLoadProgress(clamped)
+    if (clamped >= 1) {
+      setIsLoading(false)
+    } else if (clamped > 0) {
+      setIsLoading(true)
+    }
+  }, [])
+
   const handleLoadEnd = useCallback(() => {
+    setLoadProgress(1)
     setIsLoading(false)
     loadSpanRef.current?.end({
       source: article.source.name,
@@ -115,6 +128,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
   const handleLoadError = useCallback(
     (message: string) => {
       setIsLoading(false)
+      setLoadProgress(0)
       const readable = message.trim().length > 0 ? message : 'Failed to load article page.'
       setLoadError(readable)
       loadSpanRef.current?.end({
@@ -139,6 +153,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
   const handleRetry = useCallback(() => {
     if (!hasValidUrl) return
     setLoadError(null)
+    setLoadProgress(0.1)
     setIsLoading(true)
     loadSpanRef.current = telemetry.startSpan('webview.load')
     webViewRef.current?.reload()
@@ -256,10 +271,10 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
         ) : null}
       </View>
 
-      {/* Indeterminate WebView Loading Bar */}
-      <ProgressBar visible={isLoading} height={4} />
+      {/* Deterministic WebView Loading Progress Bar */}
+      <ProgressBar visible={isLoading} progress={loadProgress} height={4} />
 
-      {/* Native WebView or Inline Error Fallback */}
+      {/* Native WebView + Error Fallback */}
       <View layout={{ flex: 1 }}>
         {hasValidUrl ? (
           <NativeWebView
@@ -268,6 +283,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailProps) {
             onLoadStart={handleLoadStart}
             onLoadEnd={handleLoadEnd}
             onLoadError={handleLoadError}
+            onProgress={handleProgress}
             onScroll={handleScroll}
             layout={{ flex: 1 }}
           />

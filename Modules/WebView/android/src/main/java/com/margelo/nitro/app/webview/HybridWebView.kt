@@ -3,6 +3,7 @@ package com.margelo.nitro.app.webview
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -24,11 +25,13 @@ private constructor(
 ) : HybridWebViewSpec(), NativeView, ViewOperations by nativeState {
   private var loadedUrl: String? = null
   private var lastReportedScrollY: Int = -1
+  private var lastReportedProgressPercent: Int = -1
   private var disposed: Boolean = false
 
   override var onLoadStart: Callback<() -> Unit>? = null
   override var onLoadEnd: Callback<() -> Unit>? = null
   override var onLoadError: Callback<(message: String) -> Unit>? = null
+  override var onProgress: Callback<(progress: Double) -> Unit>? = null
   override var onScroll: Callback<(scrollY: Double) -> Unit>? = null
 
   override var url: String? = null
@@ -45,6 +48,8 @@ private constructor(
       }
       loadedUrl = trimmed
       lastReportedScrollY = -1
+      lastReportedProgressPercent = -1
+      reportProgress(8)
       webView.loadUrl(trimmed)
     }
 
@@ -73,6 +78,8 @@ private constructor(
       override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
         super.onPageStarted(view, url, favicon)
         if (!disposed) {
+          lastReportedProgressPercent = -1
+          reportProgress(10)
           onLoadStart?.callOnUI()
         }
       }
@@ -80,6 +87,7 @@ private constructor(
       override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
         if (!disposed) {
+          reportProgress(100)
           onLoadEnd?.callOnUI()
         }
       }
@@ -99,6 +107,15 @@ private constructor(
       }
     }
 
+    webView.webChromeClient = object : WebChromeClient() {
+      override fun onProgressChanged(view: WebView?, newProgress: Int) {
+        super.onProgressChanged(view, newProgress)
+        if (!disposed) {
+          reportProgress(newProgress)
+        }
+      }
+    }
+
     webView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
       if (disposed) return@setOnScrollChangeListener
       val density = webView.resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
@@ -108,6 +125,13 @@ private constructor(
         onScroll?.callOnUI(scrollDp.toDouble())
       }
     }
+  }
+
+  private fun reportProgress(percent: Int) {
+    val clamped = percent.coerceIn(0, 100)
+    if (clamped == lastReportedProgressPercent) return
+    lastReportedProgressPercent = clamped
+    onProgress?.callOnUI(clamped / 100.0)
   }
 
   override fun reload() {
@@ -131,8 +155,10 @@ private constructor(
     onLoadStart = null
     onLoadEnd = null
     onLoadError = null
+    onProgress = null
     onScroll = null
     webView.setOnScrollChangeListener(null)
+    webView.webChromeClient = null
     webView.webViewClient = WebViewClient()
     webView.stopLoading()
     webView.destroy()

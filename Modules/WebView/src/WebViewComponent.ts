@@ -8,6 +8,7 @@ export type WebViewProps = Omit<SharedViewProps, 'children'> & {
   onLoadStart?: () => void
   onLoadEnd?: () => void
   onLoadError?: (message: string) => void
+  onProgress?: (progress: number) => void
   onScroll?: (scrollY: number) => void
 }
 
@@ -33,6 +34,9 @@ export const WebViewHost = registerView('AppWebView', () => new NativeWebViewHyb
   },
   onLoadError: (view, callback) => {
     view.onLoadError = callback
+  },
+  onProgress: (view, callback) => {
+    view.onProgress = callback
   },
   onScroll: (view, callback) => {
     view.onScroll = callback

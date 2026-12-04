@@ -113,7 +113,7 @@ export function RootNavigator() {
         </Stack.Navigator>
       </NavigationContainer>
 
-      <ToastBanner message={exitToast} bottomOffset={76} />
+      <ToastBanner message={exitToast} bottomOffset={96} />
     </View>
   )
 }

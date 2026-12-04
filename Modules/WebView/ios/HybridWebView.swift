@@ -13,12 +13,15 @@ final class HybridWebView: HybridWebViewSpec {
   let view: WKWebView
 
   private let delegate = WebViewDelegate()
+  private var progressObservation: NSKeyValueObservation?
   private var loadedUrl: String?
   private var lastReportedScrollY: Int = -1
+  private var lastReportedProgressPercent: Int = -1
 
   var onLoadStart: (any Callback<(), Void>)?
   var onLoadEnd: (any Callback<(), Void>)?
   var onLoadError: (any Callback<(String), Void>)?
+  var onProgress: (any Callback<(Double), Void>)?
   var onScroll: (any Callback<(Double), Void>)?
 
   var url: String? {
@@ -34,6 +37,8 @@ final class HybridWebView: HybridWebViewSpec {
       }
       loadedUrl = trimmed
       lastReportedScrollY = -1
+      lastReportedProgressPercent = -1
+      handleProgress(0.08)
       view.load(URLRequest(url: targetUrl))
     }
   }
@@ -50,15 +55,25 @@ final class HybridWebView: HybridWebViewSpec {
     view.allowsBackForwardNavigationGestures = true
     view.backgroundColor = .white
     view.isOpaque = true
+
+    progressObservation = view.observe(\.estimatedProgress, options: [.new]) { [weak self] webView, _ in
+      let progress = webView.estimatedProgress
+      DispatchQueue.main.async {
+        self?.handleProgress(progress)
+      }
+    }
   }
 
   deinit {
+    progressObservation?.invalidate()
+    progressObservation = nil
     view.stopLoading()
     view.navigationDelegate = nil
     view.scrollView.delegate = nil
     onLoadStart = nil
     onLoadEnd = nil
     onLoadError = nil
+    onProgress = nil
     onScroll = nil
   }
 
@@ -77,11 +92,22 @@ final class HybridWebView: HybridWebViewSpec {
   }
 
   fileprivate func handleLoadStart() {
+    lastReportedProgressPercent = -1
+    handleProgress(0.1)
     try? onLoadStart?.callSync(())
   }
 
   fileprivate func handleLoadEnd() {
+    handleProgress(1.0)
     try? onLoadEnd?.callSync(())
+  }
+
+  fileprivate func handleProgress(_ progress: Double) {
+    let clamped = min(1.0, max(0.0, progress))
+    let percent = Int((clamped * 100.0).rounded())
+    guard percent != lastReportedProgressPercent else { return }
+    lastReportedProgressPercent = percent
+    try? onProgress?.callSync(clamped)
   }
 
   fileprivate func handleLoadError(_ error: Error) {

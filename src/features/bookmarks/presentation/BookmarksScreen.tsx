@@ -237,7 +237,7 @@ export function BookmarksScreen() {
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: spacing.xl,
-            paddingBottom: insets.bottom + 84,
+            paddingBottom: insets.bottom + 104,
           }}
         >
           <View
@@ -287,7 +287,7 @@ export function BookmarksScreen() {
           contentPadding={{
             left: spacing.md,
             right: spacing.md,
-            bottom: insets.bottom + 84,
+            bottom: insets.bottom + 104,
           }}
           layout={{ flex: 1 }}
         />

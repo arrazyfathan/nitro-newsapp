@@ -16,6 +16,7 @@ export function NativeWebView({
   onLoadStart,
   onLoadEnd,
   onLoadError,
+  onProgress,
   onScroll,
   layout,
   style,
@@ -29,6 +30,7 @@ export function NativeWebView({
       onLoadStart={onLoadStart}
       onLoadEnd={onLoadEnd}
       onLoadError={onLoadError}
+      onProgress={onProgress}
       onScroll={onScroll}
       layout={{ flex: 1, ...layout }}
       style={style}
