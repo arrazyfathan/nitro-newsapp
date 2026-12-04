@@ -1,4 +1,10 @@
-export { ArticlePreviewRow, type ArticlePreviewItem, type ArticlePreviewRowProps } from './ArticlePreviewRow'
+export {
+  ArticlePreviewRow,
+  prepareArticlePreview,
+  type ArticlePreviewItem,
+  type ArticlePreviewRowProps,
+  type PreparedArticlePreview,
+} from './ArticlePreviewRow'
 export { ArticleSkeleton } from './ArticleSkeleton'
 export { PressableView, type PressableViewProps } from './PressableView'
 export { ProgressBar, type ProgressBarProps } from './ProgressBar'

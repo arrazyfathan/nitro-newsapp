@@ -23,6 +23,13 @@ import {
   createBookmarkUseCases,
   type BookmarkUseCases,
 } from '../features/bookmarks/domain/usecase/BookmarkUseCases'
+import { TopHeadlinesRemoteDataSource } from '../features/home/data/remote/TopHeadlinesRemoteDataSource'
+import { TopHeadlinesRepositoryImpl } from '../features/home/data/repository/TopHeadlinesRepositoryImpl'
+import type { TopHeadlinesRepository } from '../features/home/domain/repository/TopHeadlinesRepository'
+import {
+  createGetTopHeadlinesUseCase,
+  type GetTopHeadlinesUseCase,
+} from '../features/home/domain/usecase/GetTopHeadlinesUseCase'
 
 export type AppContainer = {
   readonly logger: Logger
@@ -32,6 +39,8 @@ export type AppContainer = {
   readonly httpClient: HttpClient
   readonly bookmarkRepository: BookmarkRepository
   readonly bookmarkUseCases: BookmarkUseCases
+  readonly topHeadlinesRepository: TopHeadlinesRepository
+  readonly getTopHeadlinesUseCase: GetTopHeadlinesUseCase
   registerSink: (sink: ObservabilitySink) => () => void
 }
 
@@ -39,6 +48,7 @@ export type CreateAppContainerOptions = {
   apiKeyProvider?: () => string
   fetchFn?: HttpFetchFn
   storage?: KeyValueStorage
+  useMockMode?: () => boolean
   minLogLevel?: LogLevel
   consoleOutput?: boolean
   sinks?: readonly ObservabilitySink[]
@@ -93,6 +103,15 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
   const bookmarkRepository = new MmkvBookmarkRepository(storage, logger.scope('Bookmarks'))
   const bookmarkUseCases = createBookmarkUseCases(bookmarkRepository)
 
+  const topHeadlinesRemote = new TopHeadlinesRemoteDataSource(httpClient)
+  const topHeadlinesRepository = new TopHeadlinesRepositoryImpl({
+    remoteDataSource: topHeadlinesRemote,
+    useMockMode: options.useMockMode ?? (() => apiKeyProvider().trim().length === 0),
+    logger: logger.scope('TopHeadlines'),
+    telemetry,
+  })
+  const getTopHeadlinesUseCase = createGetTopHeadlinesUseCase(topHeadlinesRepository)
+
   return {
     logger,
     telemetry,
@@ -101,6 +120,8 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
     httpClient,
     bookmarkRepository,
     bookmarkUseCases,
+    topHeadlinesRepository,
+    getTopHeadlinesUseCase,
     registerSink,
   }
 }

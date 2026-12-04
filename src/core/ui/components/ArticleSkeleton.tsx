@@ -31,7 +31,7 @@ export function ArticleSkeleton() {
       <View layout={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View
           layout={{ width: 160, height: 160 }}
-          style={{ background: colors.shimmerBase, cornerRadius: 4 }}
+          style={{ background: colors.shimmerBase, cornerRadius: 16, cornerCurve: 'continuous' }}
         />
 
         <View layout={{ flex: 1, marginLeft: spacing.xs }}>
