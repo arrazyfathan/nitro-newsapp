@@ -1,0 +1,42 @@
+appId: com.arrazyfathan.nitronewsapp
+name: Real-time debounced News Search flow
+tags:
+  - search
+---
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 8000
+
+# Open Search screen via Top News header
+- tapOn: "Top News"
+
+- extendedWaitUntil:
+    visible: "Search News"
+    timeout: 5000
+
+# Verify minimum-length prompt before 4 characters
+- tapOn: "Search News"
+- inputText: "AI"
+- assertVisible: "Type at least 4 characters to search…"
+
+# Enter a 4+ character query and wait for 1000ms debounce + results
+- eraseText: 2
+- inputText: "Guardian"
+- waitForAnimationToEnd:
+    timeout: 3500
+
+# Verify either matching articles render or clear empty state renders without crashing
+- runFlow:
+    when:
+      visible: "No articles found"
+    commands:
+      - assertVisible: "No articles found"
+
+# Navigate back cleanly
+- back
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 5000

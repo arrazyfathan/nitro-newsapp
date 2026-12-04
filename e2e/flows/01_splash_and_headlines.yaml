@@ -1,0 +1,31 @@
+appId: com.arrazyfathan.nitronewsapp
+name: Splash transition and Top Headlines feed
+tags:
+  - smoke
+  - headlines
+---
+- launchApp:
+    clearState: true
+
+# Wait for 500ms SplashScreen to automatically transition to HomeTabs
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 8000
+
+# Verify native bottom tabs are rendered
+- assertVisible: "News"
+- assertVisible: "Bookmark"
+
+# Scroll down through paginated headlines and verify "Back to top" pill appears
+- repeat:
+    times: 4
+    commands:
+      - scroll
+
+- extendedWaitUntil:
+    visible: "Back to top"
+    timeout: 5000
+
+# Tap "Back to top" pill to scroll back to top
+- tapOn: "Back to top"
+- assertVisible: "Top News"

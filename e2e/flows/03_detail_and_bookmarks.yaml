@@ -1,0 +1,52 @@
+appId: com.arrazyfathan.nitronewsapp
+name: Article Detail reader, Bookmark FAB, and Bookmarks tab
+tags:
+  - detail
+  - bookmarks
+---
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 8000
+
+# Switch to Bookmarks tab and verify initial empty state
+- tapOn: "Bookmark"
+- extendedWaitUntil:
+    visible: "Bookmarked"
+    timeout: 5000
+- assertVisible: "No bookmarked stories yet"
+
+# Return to News tab and open the first headline
+- tapOn: "News"
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 5000
+
+- tapOn:
+    point: "50%,32%"
+
+# Wait for ArticleDetailScreen reader to appear
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Tap floating bottom-right Bookmark FAB and verify toast
+- tapOn:
+    point: "88%,88%"
+
+- extendedWaitUntil:
+    visible: "Article Bookmarked"
+    timeout: 4000
+
+# Return to HomeTabs and verify article persists in Bookmarks
+- back
+- extendedWaitUntil:
+    visible: "Top News"
+    timeout: 5000
+
+- tapOn: "Bookmark"
+- extendedWaitUntil:
+    visible: "Bookmarked"
+    timeout: 5000
+- assertNotVisible: "No bookmarked stories yet"
