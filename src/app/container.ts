@@ -30,6 +30,13 @@ import {
   createGetTopHeadlinesUseCase,
   type GetTopHeadlinesUseCase,
 } from '../features/home/domain/usecase/GetTopHeadlinesUseCase'
+import { SearchRemoteDataSource } from '../features/search/data/remote/SearchRemoteDataSource'
+import { SearchNewsRepositoryImpl } from '../features/search/data/repository/SearchNewsRepositoryImpl'
+import type { SearchNewsRepository } from '../features/search/domain/repository/SearchNewsRepository'
+import {
+  createSearchNewsUseCase,
+  type SearchNewsUseCase,
+} from '../features/search/domain/usecase/SearchNewsUseCase'
 
 export type AppContainer = {
   readonly logger: Logger
@@ -41,6 +48,8 @@ export type AppContainer = {
   readonly bookmarkUseCases: BookmarkUseCases
   readonly topHeadlinesRepository: TopHeadlinesRepository
   readonly getTopHeadlinesUseCase: GetTopHeadlinesUseCase
+  readonly searchNewsRepository: SearchNewsRepository
+  readonly searchNewsUseCase: SearchNewsUseCase
   registerSink: (sink: ObservabilitySink) => () => void
 }
 
@@ -103,14 +112,25 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
   const bookmarkRepository = new MmkvBookmarkRepository(storage, logger.scope('Bookmarks'))
   const bookmarkUseCases = createBookmarkUseCases(bookmarkRepository)
 
+  const useMockMode = options.useMockMode ?? (() => apiKeyProvider().trim().length === 0)
+
   const topHeadlinesRemote = new TopHeadlinesRemoteDataSource(httpClient)
   const topHeadlinesRepository = new TopHeadlinesRepositoryImpl({
     remoteDataSource: topHeadlinesRemote,
-    useMockMode: options.useMockMode ?? (() => apiKeyProvider().trim().length === 0),
+    useMockMode,
     logger: logger.scope('TopHeadlines'),
     telemetry,
   })
   const getTopHeadlinesUseCase = createGetTopHeadlinesUseCase(topHeadlinesRepository)
+
+  const searchRemote = new SearchRemoteDataSource(httpClient)
+  const searchNewsRepository = new SearchNewsRepositoryImpl({
+    remoteDataSource: searchRemote,
+    useMockMode,
+    logger: logger.scope('SearchNews'),
+    telemetry,
+  })
+  const searchNewsUseCase = createSearchNewsUseCase(searchNewsRepository)
 
   return {
     logger,
@@ -122,6 +142,8 @@ export function createAppContainer(options: CreateAppContainerOptions = {}): App
     bookmarkUseCases,
     topHeadlinesRepository,
     getTopHeadlinesUseCase,
+    searchNewsRepository,
+    searchNewsUseCase,
     registerSink,
   }
 }
